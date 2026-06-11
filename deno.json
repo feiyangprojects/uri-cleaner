@@ -1,0 +1,7 @@
+{
+  "imports": {
+    "@gorhill/ubo-core": "npm:@gorhill/ubo-core@^0.1.30",
+    "grammy": "https://deno.land/x/grammy@v1.43.0/mod.ts",
+    "grammy_types": "https://deno.land/x/grammy_types@v3.27.3/mod.ts"
+  }
+}
