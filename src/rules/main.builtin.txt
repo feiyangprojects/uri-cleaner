@@ -1,0 +1,10 @@
+*$removeparam=/^(utm_|fbclid|mibextid)/
+||bilibili.com^$removeparam=/^(buvid|from_spmid|is_story_h5|mid|p|plat_id|share_from|share_medium|share_plat|share_session_id|share_source|share_tag|spmid|timestamp|unique_k|up_id)=/
+||facebook.com^$removeparam=/^()=/
+||threads.com^$removeparam=/^(xmt|slof)=/
+||twitter.com^$removeparam=/^(s|t)=/
+||x.com^$removeparam=/^(s|t)=/
+# keep xsec_token to allow guest access
+||xiaohongshu.com^$removeparam=/^(app_platform|ignoreEngage|app_version|share_from_user_hidden|xsec_source|type|author_share|shareRedId|apptime|share_id|share_channel|appuid|xhsshare)=/
+||youtube.com^$removeparam=/^(feature|pp|si)=/
+
