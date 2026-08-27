@@ -18,21 +18,31 @@ export class Cleaner {
     }]);
 
     this.#shorteners = new Set();
-    for (const shortener of shorteners.split("\n")) {
-      this.#shorteners.add(shortener);
+    for (const s of shorteners.split("\n")) {
+      this.#shorteners.add(s);
+    }
+
+    this.#targetInBodyShorteners = new Map();
+    for (const tibs of targetInBodyShorteners.split("\n")) {
+      const tibss = tibs.split(" ");
+      this.#targetInBodyShorteners.set(tibss[0], new RegExp(tibss[1], "g"));
     }
   }
 
   static async create() {
-    const [main, shorteners] = await Promise.all([
+    const [main, shorteners, targetInBodyShorteners] = await Promise.all([
       Deno.readTextFile(`${import.meta.dirname}/rules/main.txt`),
       Deno.readTextFile(`${import.meta.dirname}/rules/shorteners.txt`),
+      Deno.readTextFile(
+        `${import.meta.dirname}/rules/target-in-body-shorteners.txt`,
+      ),
     ]);
 
     return new Cleaner(
       await StaticNetFilteringEngine.create(),
       main,
       shorteners,
+      targetInBodyShorteners,
     );
   }
 
@@ -42,13 +52,22 @@ export class Cleaner {
       if (url[1] === undefined) {
         url[1] = "https://";
       }
-      return [url[3], url.slice(1,5).join('')];
+      return [url[3], url.slice(1, 5).join("")];
     }
 
     throw new TypeError("Can't find URL in string");
   }
 
   async expand(hostname: string, url: string) {
+    const regexp = this.#targetInBodyShorteners.get(hostname);
+    if (regexp !== undefined) {
+      const response = await fetch(url);
+      const matched = (await response.text()).match(regexp);
+      if (matched !== null) {
+        return matched[0];
+      }
+    }
+
     if (this.#shorteners.has(hostname)) {
       const response = await fetch(url, { redirect: "manual" });
 
@@ -61,9 +80,9 @@ export class Cleaner {
   }
 
   async clean(data: string) {
-    const host_and_url = this.get(data);
+    const hostAndUrl = this.get(data);
 
-    const expandedUrl = await this.expand(host_and_url[0], host_and_url[1]);
+    const expandedUrl = await this.expand(hostAndUrl[0], hostAndUrl[1]);
 
     const result = this.#snfe.filterQuery({
       url: expandedUrl,

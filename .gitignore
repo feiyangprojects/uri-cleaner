@@ -1,3 +1,4 @@
 .env
 src/rules/main.txt
 src/rules/shorteners.txt
+src/rules/target-in-body-shorteners.txt
