@@ -2,14 +2,16 @@ import { StaticNetFilteringEngine } from "@gorhill/ubo-core";
 
 export class Cleaner {
   #regexp =
-    /((?:https?:)?\/\/)?((?:[a-z0-9-._~%!#$&'()*+,/:;=?@\[\]]+(?::[a-z0-9-._~%!#$&'()*+,/:;=?@\[\]]*)?@))?((?:[a-z0-9-]{1,63})(?:\.[a-z0-9-]{1,63})+)(\/[a-z0-9-._~%!#$&'()*+,/:;=?@\[\]]+)?/i;
+    /((?:https?:)?\/\/)?((?:[a-z0-9-._~%]+(?::[a-z0-9-._~%]*)?@))?((?:[a-z0-9-]{1,63})(?:\.[a-z0-9-]{1,63})+)(\/[a-z0-9-._~%!#$&'()*+,/:;=?@\[\]]+)?/i;
   #snfe: StaticNetFilteringEngine;
   #shorteners: Set<string>;
+  #targetInBodyShorteners: Map<string, RegExp>;
 
   protected constructor(
     snfe: StaticNetFilteringEngine,
     main: string,
     shorteners: string,
+    targetInBodyShorteners: string,
   ) {
     this.#snfe = snfe;
     this.#snfe.useLists([{
